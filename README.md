@@ -1,24 +1,28 @@
 # Amigo Secreto Surpresa
 
-apenas com HTML/CSS/JS (pois vou hospedar no github), quero uma ladpage para sorteio e amigo oculto. Uma caixa de presente que sorteará um nome, essa landpage será conectada a um banco no supabase (até então deixe  5 nomes ficticios)> os nomes vão ser padrão: Gustavo, Késsia, André, Nana, Gabriel, seleciono um e esse valor fica salvo no local storage (para não precisar passar por essa parte novamente), depois disso aparece uma caixa de presente animada, ela mexe, pula e então sai um nome (obviamente aleatório e retirando desse jogo o nome do login). Toda vez que a pessoa voltar no site deve ver o nome que ela retirou.
+Site estático feito com HTML, CSS e JavaScript puro. Não precisa instalar dependências nem compilar para publicar no GitHub Pages.
 
-This project was built with [Lovable](https://lovable.dev).
+## Publicar no GitHub Pages
 
-## Build with Lovable
+1. Envie os arquivos do repositório para o GitHub.
+2. No repositório, abra **Settings → Pages**.
+3. Em **Build and deployment**, selecione **Deploy from a branch**, a branch `main` e a pasta `/ (root)`.
+4. Salve e aguarde o endereço do site aparecer nessa página.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/bea2581e-a0f2-4606-9f0f-1147810a7d02).
+O arquivo de entrada é `index.html`; `styles.css` e `app.js` ficam na raiz junto dele.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Como o sorteio funciona atualmente
 
-## Development
+Os cinco participantes estão definidos em `app.js`. No primeiro sorteio, o navegador cria uma distribuição em que ninguém tira a si mesmo e cada participante aparece uma única vez como amigo secreto. A escolha e a distribuição ficam no `localStorage` do navegador.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Isso é apenas uma versão local: os dados não são compartilhados entre dispositivos ou navegadores, não há autenticação e a distribuição pode ser inspecionada por alguém com acesso ao navegador. Para um sorteio real entre pessoas em dispositivos diferentes, os dados precisam ser guardados num serviço de backend com controle de acesso.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+## Supabase e credenciais
+
+O Supabase usa **PostgreSQL**, não MySQL. Uma hospedagem estática como GitHub Pages não tem servidor onde guardar uma senha privada; todo valor incluído no HTML ou JavaScript publicado pode ser visto por qualquer visitante.
+
+- **Nunca** coloque senha do banco, `service_role` ou outra chave secreta em `app.js`, `index.html`, `config.js`, `.env` publicado ou no repositório.
+- Para uma integração direta do navegador com Supabase, use somente a URL do projeto e a chave pública `publishable` (ou a antiga `anon`). Elas não são senhas: as tabelas precisam ter políticas **RLS** corretas e permissões mínimas. Sem autenticação e políticas adequadas, uma chave pública pode permitir que qualquer pessoa acesse os dados.
+- Para manter credenciais privadas, faça as operações do banco numa API ou Supabase Edge Function. Guarde os segredos nas variáveis/secrets do serviço que executa essa função (por exemplo, **Supabase Dashboard → Edge Functions → Secrets**), nunca no GitHub Pages. O site estático chama essa API; a função valida a pessoa e só então acessa o banco.
+
+Para consultar a URL e a chave pública do projeto, use **Supabase Dashboard → Project Settings → API**. A senha de conexão ao PostgreSQL, se necessária no backend, fica nos detalhes de conexão do projeto e deve ser configurada apenas como secret no ambiente do backend. Ainda não há integração com banco neste site: ela depende da estrutura das tabelas e das regras de acesso que você decidir usar.
