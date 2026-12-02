@@ -325,15 +325,15 @@ async function drawPerson(participant) {
         .filter((id) => id !== null),
     );
     const availableTargets = people.filter((person) => (
-      person.id !== participant.id
-      && (person.jaSaiu === null || person.jaSaiu === 0)
+      (person.jaSaiu === null || person.jaSaiu === 0)
       && !assignedTargets.has(person.id)
     ));
+    const possibleTargets = availableTargets.filter((person) => person.id !== participant.id);
     const remainingDrawers = people.filter((person) => (
       person.id !== participant.id && !assignedDrawers.has(person.id)
     ));
 
-    const feasibleTargets = availableTargets.filter((target) => {
+    const feasibleTargets = possibleTargets.filter((target) => {
       const futureTargets = availableTargets.filter((person) => person.id !== target.id);
       return canCompleteDraw(remainingDrawers, futureTargets);
     });
