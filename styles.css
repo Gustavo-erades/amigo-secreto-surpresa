@@ -99,6 +99,26 @@ h1 {
 }
 h1 span { display: block; color: var(--gold); }
 
+.music-toggle {
+  margin: -12px 0 15px;
+}
+.soundcloud-frame {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 300px;
+  height: 166px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.audio-status {
+  min-height: 18px;
+  margin: -9px 0 10px;
+  color: var(--gold);
+  font-size: 12px;
+}
+
 .participant-form {
   width: 100%;
   max-width: 400px;

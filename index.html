@@ -6,23 +6,41 @@
     <meta name="theme-color" content="#5c0f14">
     <meta name="description" content="Descubra quem você tirou no Amigo Secreto de Natal.">
     <title>Amigo Secreto de Natal</title>
-    <link rel="icon" href="public/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="assets/img/gorro-do-papai-noel.png" type="image/png">
     <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="supabase-config.js" defer></script>
+    <script src="https://w.soundcloud.com/player/api.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
     <div class="snow" aria-hidden="true"></div>
+    <audio id="gift-open-sound" src="assets/audio/caixa-aberta.mp3" preload="none"></audio>
     <ul class="lights" aria-hidden="true">
       <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
     </ul>
 
     <main class="page-shell">
       <h1 id="page-title">Amigo Secreto <span>de Natal</span></h1>
+      <button id="music-toggle" class="button button-gold music-toggle" type="button" aria-pressed="false" disabled>♫ Ativar música</button>
+      <div class="soundcloud-frame" aria-hidden="true">
+        <iframe
+          id="soundcloud-player"
+          title="Fonte de áudio SoundCloud"
+          width="300"
+          height="166"
+          scrolling="no"
+          frameborder="no"
+          allow="autoplay; encrypted-media"
+          src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A1680829974&amp;color=%23ff5500&amp;auto_play=false&amp;hide_related=true&amp;show_comments=false&amp;show_user=true&amp;show_reposts=false&amp;show_teaser=false&amp;show_artwork=false&amp;visual=false"
+        ></iframe>
+      </div>
+      <p id="audio-status" class="audio-status" role="status" aria-live="polite"></p>
 
       <form id="participant-form" class="participant-form">
         <label for="participant">Quem é você?</label>
         <div class="form-controls">
-          <select id="participant" name="participant" required>
+          <select id="participant" name="participant" required disabled>
             <option value="" selected disabled>Escolha seu nome</option>
             <option value="Gustavo">Gustavo</option>
             <option value="Késsia">Késsia</option>
@@ -30,7 +48,7 @@
             <option value="Nana">Nana</option>
             <option value="Gabriel">Gabriel</option>
           </select>
-          <button id="submit-button" class="button button-gold" type="submit">Entrar 🎄</button>
+          <button id="submit-button" class="button button-gold" type="submit" disabled>Entrar 🎄</button>
         </div>
         <p id="setup-error" class="error-message" role="alert" hidden></p>
       </form>
