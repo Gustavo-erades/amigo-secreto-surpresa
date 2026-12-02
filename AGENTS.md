@@ -52,3 +52,5 @@ belong to this project, so change one only when the user asks for a different
 standard. Only Oxlint loads `tools/oxlint/`, `@cloudflare/oxlint-config`,
 `@oxlint/plugins` and `oxlint-tsgolint`, so keep them even when a tool reports
 them unused.
+
+- Root static site (index.html, styles.css, app.js) is plain browser JS for GitHub Pages; app.js is typechecked via allowJs/checkJs with JSDoc types so the strict lint applies without a build step.

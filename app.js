@@ -1,73 +1,103 @@
 const PARTICIPANTS = ["Gustavo", "Késsia", "André", "Nana", "Gabriel"];
-const STORAGE_KEY = "amigo-secreto-surpresa-v1";
+const PARTICIPANT_KEY = "amigo-secreto-natal-participante";
+const ORDER_KEY = "amigo-secreto-natal-ordem";
+const ORDER_SEPARATOR = "|";
 const ANIMATION_DURATION = 1800;
 
-const form = document.querySelector("#participant-form");
-const participantSelect = document.querySelector("#participant");
-const setupError = document.querySelector("#setup-error");
-const game = document.querySelector("#game");
-const activeParticipant = document.querySelector("#active-participant");
-const gameMessage = document.querySelector("#game-message");
-const gift = document.querySelector("#gift");
-const drawButton = document.querySelector("#draw-button");
-const result = document.querySelector("#result");
-const drawnName = document.querySelector("#drawn-name");
-const changeParticipantButton = document.querySelector("#change-participant");
-const errorMessage = document.querySelector("#error-message");
-
-function isValidAssignments(assignments) {
-  if (assignments === null || typeof assignments !== "object" || Array.isArray(assignments)) {
-    return false;
+/**
+ * @template {keyof HTMLElementTagNameMap} T
+ * @param {T} tag - valor de tag.
+ * @param {string} id - valor de id.
+ * @returns {HTMLElementTagNameMap[T]} Resultado.
+ */
+function byId(tag, id) {
+  const element = Array.from(document.querySelectorAll(tag)).find((item) => item.id === id);
+  if (element === undefined) {
+    throw new Error(`Elemento ${id} não encontrado.`);
   }
-
-  const keys = Object.keys(assignments);
-  const values = Object.values(assignments);
-  return keys.length === PARTICIPANTS.length
-    && PARTICIPANTS.every((name) => PARTICIPANTS.includes(name) && keys.includes(name))
-    && values.every((name) => PARTICIPANTS.includes(name))
-    && new Set(values).size === PARTICIPANTS.length
-    && PARTICIPANTS.every((name) => assignments[name] !== name);
+  return element;
 }
 
-function loadState() {
-  const storedState = localStorage.getItem(STORAGE_KEY);
-  if (storedState === null) {
-    return { participant: null, assignments: null };
-  }
+const form = byId("form", "participant-form");
+const participantSelect = byId("select", "participant");
+const submitButton = byId("button", "submit-button");
+const setupError = byId("p", "setup-error");
+const game = byId("section", "game");
+const activeParticipant = byId("strong", "active-participant");
+const gameMessage = byId("p", "game-message");
+const gift = byId("div", "gift");
+const drawButton = byId("button", "draw-button");
+const result = byId("div", "result");
+const drawnName = byId("h2", "drawn-name");
+const changeParticipantButton = byId("button", "change-participant");
+const errorMessage = byId("p", "error-message");
 
-  const state = JSON.parse(storedState);
-  if (
-    state === null
-    || typeof state !== "object"
-    || (state.participant !== null && !PARTICIPANTS.includes(state.participant))
-    || (state.assignments !== null && !isValidAssignments(state.assignments))
-  ) {
+/**
+ * @param {string} name - valor de name.
+ * @returns {boolean} Resultado.
+ */
+function isParticipant(name) {
+  return PARTICIPANTS.includes(name);
+}
+
+/** @returns {string | null} Resultado. */
+function loadParticipant() {
+  const stored = localStorage.getItem(PARTICIPANT_KEY);
+  if (stored === null) {
+    return null;
+  }
+  if (!isParticipant(stored)) {
     throw new Error("Os dados salvos estão inválidos. Limpe os dados deste site no navegador para começar de novo.");
   }
-  return state;
+  return stored;
 }
 
-function saveState(state) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+/** @returns {string[] | null} Resultado. */
+function loadOrder() {
+  const stored = localStorage.getItem(ORDER_KEY);
+  if (stored === null) {
+    return null;
+  }
+  const order = stored.split(ORDER_SEPARATOR);
+  if (order.length !== PARTICIPANTS.length || new Set(order).size !== order.length || !order.every((name) => isParticipant(name))) {
+    throw new Error("Os dados salvos estão inválidos. Limpe os dados deste site no navegador para começar de novo.");
+  }
+  return order;
 }
 
-function createAssignments() {
+/** @returns {string[]} Resultado. */
+function createOrder() {
   const shuffled = [...PARTICIPANTS];
   for (let index = shuffled.length - 1; index > 0; index -= 1) {
     const randomIndex = Math.floor(Math.random() * (index + 1));
-    [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+    const current = shuffled[index];
+    const other = shuffled[randomIndex];
+    if (current !== undefined && other !== undefined) {
+      shuffled[index] = other;
+      shuffled[randomIndex] = current;
+    }
   }
-
-  return Object.fromEntries(
-    shuffled.map((participant, index) => [
-      participant,
-      shuffled[(index + 1) % shuffled.length],
-    ]),
-  );
+  return shuffled;
 }
 
+/**
+ * Cada pessoa tira a próxima da lista embaralhada, então ninguém tira a si mesmo.
+ * @param {string[]} order - valor de order.
+ * @param {string} participant - valor de participant.
+ * @returns {string} Resultado.
+ */
+function drawnFor(order, participant) {
+  const index = order.indexOf(participant);
+  const drawn = order[(index + 1) % order.length];
+  if (index === -1 || drawn === undefined) {
+    throw new Error("Não foi possível encontrar seu sorteio.");
+  }
+  return drawn;
+}
+
+/** @param {string} message - valor de message. */
 function showError(message) {
-  const target = game.hidden ? setupError : errorMessage;
+  const target = game.hidden === true ? setupError : errorMessage;
   target.textContent = message;
   target.hidden = false;
 }
@@ -79,16 +109,7 @@ function hideError() {
   errorMessage.hidden = true;
 }
 
-function displayGame(state) {
-  form.hidden = true;
-  game.hidden = false;
-  activeParticipant.textContent = state.participant;
-
-  if (state.assignments !== null) {
-    revealResult(state.assignments[state.participant]);
-  }
-}
-
+/** @param {string} name - valor de name. */
 function revealResult(name) {
   drawnName.textContent = name;
   result.hidden = false;
@@ -97,15 +118,40 @@ function revealResult(name) {
   gift.classList.add("is-open");
 }
 
+/** @param {string} participant - valor de participant. */
+function displayGame(participant) {
+  form.hidden = true;
+  game.hidden = false;
+  activeParticipant.textContent = participant;
+  result.hidden = true;
+  drawButton.hidden = false;
+  gameMessage.textContent = "Toque no presente";
+  gift.classList.remove("is-open");
+
+  const order = loadOrder();
+  if (order !== null) {
+    revealResult(drawnFor(order, participant));
+  }
+}
+
+/**
+ * @param {unknown} error - valor de error.
+ * @param {string} fallback - valor de fallback.
+ * @returns {string} Resultado.
+ */
+function messageOf(error, fallback) {
+  return error instanceof Error ? error.message : fallback;
+}
+
 try {
-  const state = loadState();
-  if (state.participant !== null) {
-    participantSelect.value = state.participant;
-    displayGame(state);
+  const participant = loadParticipant();
+  if (participant !== null) {
+    participantSelect.value = participant;
+    displayGame(participant);
   }
 } catch (error) {
-  showError(error instanceof Error ? error.message : "Não foi possível carregar os dados salvos.");
-  form.querySelector("button[type='submit']").disabled = true;
+  showError(messageOf(error, "Não foi possível carregar os dados salvos."));
+  submitButton.disabled = true;
 }
 
 form.addEventListener("submit", (event) => {
@@ -113,18 +159,16 @@ form.addEventListener("submit", (event) => {
   hideError();
 
   const participant = participantSelect.value;
-  if (!PARTICIPANTS.includes(participant)) {
+  if (!isParticipant(participant)) {
     showError("Escolha seu nome para continuar.");
     return;
   }
 
   try {
-    const state = loadState();
-    state.participant = participant;
-    saveState(state);
-    displayGame(state);
+    localStorage.setItem(PARTICIPANT_KEY, participant);
+    displayGame(participant);
   } catch (error) {
-    showError(error instanceof Error ? error.message : "Não foi possível salvar sua escolha.");
+    showError(messageOf(error, "Não foi possível salvar sua escolha."));
   }
 });
 
@@ -135,26 +179,28 @@ drawButton.addEventListener("click", () => {
   gift.classList.add("is-shaking");
 
   try {
-    const state = loadState();
-    if (state.participant === null) {
+    const participant = loadParticipant();
+    if (participant === null) {
       throw new Error("Escolha seu nome antes de fazer o sorteio.");
     }
 
-    if (state.assignments === null) {
-      state.assignments = createAssignments();
-      saveState(state);
+    let order = loadOrder();
+    if (order === null) {
+      order = createOrder();
+      localStorage.setItem(ORDER_KEY, order.join(ORDER_SEPARATOR));
     }
+    const drawn = drawnFor(order, participant);
 
     window.setTimeout(() => {
       gift.classList.remove("is-shaking");
-      revealResult(state.assignments[state.participant]);
+      revealResult(drawn);
       drawButton.disabled = false;
     }, ANIMATION_DURATION);
   } catch (error) {
     gift.classList.remove("is-shaking");
     drawButton.disabled = false;
     gameMessage.textContent = "Não foi possível concluir o sorteio.";
-    showError(error instanceof Error ? error.message : "O navegador não conseguiu salvar o sorteio.");
+    showError(messageOf(error, "O navegador não conseguiu salvar o sorteio."));
   }
 });
 
@@ -167,7 +213,7 @@ changeParticipantButton.addEventListener("click", () => {
 });
 
 function openGiftFromBox() {
-  if (!drawButton.hidden && !drawButton.disabled) {
+  if (drawButton.hidden !== true && !drawButton.disabled) {
     drawButton.click();
   }
 }

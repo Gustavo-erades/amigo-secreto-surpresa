@@ -1,6 +1,7 @@
 {
   "include": [
     "src/**/*.ts",
+    "app.js",
     "src/**/*.tsx",
     "vite.config.ts",
     "vitest.config.ts",
@@ -19,6 +20,8 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": false,
     "noEmit": true,
+    "allowJs": true,
+    "checkJs": true,
 
     "skipLibCheck": true,
     "strict": true,
