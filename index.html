@@ -3,81 +3,60 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#fff9f4">
-    <meta name="description" content="Descubra quem você tirou no Amigo Secreto Surpresa.">
-    <title>Amigo Secreto Surpresa</title>
+    <meta name="theme-color" content="#5c0f14">
+    <meta name="description" content="Descubra quem você tirou no Amigo Secreto de Natal.">
+    <title>Amigo Secreto de Natal</title>
     <link rel="icon" href="public/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="styles.css">
     <script src="app.js" defer></script>
   </head>
   <body>
+    <div class="snow" aria-hidden="true"></div>
+    <ul class="lights" aria-hidden="true">
+      <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+    </ul>
+
     <main class="page-shell">
-      <header class="site-header">
-        <a class="brand" href="./" aria-label="Amigo Secreto Surpresa - início">
-          <span class="brand-icon" aria-hidden="true">✦</span>
-          <span>surpresa<span class="brand-dot">.</span></span>
-        </a>
-        <span class="season-label"><span aria-hidden="true">●</span> EDIÇÃO ESPECIAL</span>
-      </header>
+      <h1 id="page-title">Amigo Secreto <span>de Natal</span></h1>
 
-      <section class="draw-card" aria-labelledby="page-title">
-        <div class="confetti confetti-one" aria-hidden="true">✳</div>
-        <div class="confetti confetti-two" aria-hidden="true">✦</div>
-        <div class="confetti confetti-three" aria-hidden="true">✧</div>
+      <form id="participant-form" class="participant-form">
+        <label for="participant">Quem é você?</label>
+        <div class="form-controls">
+          <select id="participant" name="participant" required>
+            <option value="" selected disabled>Escolha seu nome</option>
+            <option value="Gustavo">Gustavo</option>
+            <option value="Késsia">Késsia</option>
+            <option value="André">André</option>
+            <option value="Nana">Nana</option>
+            <option value="Gabriel">Gabriel</option>
+          </select>
+          <button class="button button-gold" type="submit">Entrar 🎄</button>
+        </div>
+        <p id="setup-error" class="error-message" role="alert" hidden></p>
+      </form>
 
-        <div class="intro">
-          <p class="eyebrow">O melhor presente é a surpresa</p>
-          <h1 id="page-title">Amigo Secreto<br><span>Surpresa</span></h1>
-          <p class="intro-copy">Um clique, um nome e um segredo para guardar. Quem será a pessoa que vai deixar seu fim de ano mais especial?</p>
+      <section id="game" class="game" aria-live="polite" hidden>
+        <p class="welcome">Ho ho ho, <strong id="active-participant"></strong>!</p>
+        <p id="game-message" class="game-message">Toque no presente</p>
+
+        <div id="gift" class="gift" role="button" tabindex="0" aria-label="Abrir presente">
+          <div class="gift-glow"></div>
+          <div class="gift-bow"><span></span><span></span><i></i></div>
+          <div class="gift-lid"><span class="gift-ribbon"></span></div>
+          <div class="gift-box"><span class="gift-ribbon"></span></div>
+          <div class="gift-shadow"></div>
         </div>
 
-        <form id="participant-form" class="participant-form">
-          <label for="participant">Primeiro, escolha seu nome</label>
-          <div class="form-controls">
-            <select id="participant" name="participant" required>
-              <option value="" selected disabled>Quem é você?</option>
-              <option value="Gustavo">Gustavo</option>
-              <option value="Késsia">Késsia</option>
-              <option value="André">André</option>
-              <option value="Nana">Nana</option>
-              <option value="Gabriel">Gabriel</option>
-            </select>
-            <button class="button button-dark" type="submit">Continuar <span aria-hidden="true">→</span></button>
-          </div>
-          <p id="setup-error" class="error-message" role="alert" hidden></p>
-        </form>
+        <div id="result" class="result" hidden>
+          <p>Você tirou</p>
+          <h2 id="drawn-name"></h2>
+          <span class="result-note">Shhh... é segredo! 🤫</span>
+        </div>
 
-        <section id="game" class="game" aria-live="polite" hidden>
-          <p class="welcome">Oi, <strong id="active-participant"></strong>!</p>
-          <p id="game-message" class="game-message">A caixa guarda um nome. Pronto para descobrir?</p>
-
-          <div id="gift" class="gift" aria-hidden="true">
-            <span class="gift-sparkle sparkle-left">✦</span>
-            <span class="gift-sparkle sparkle-right">✧</span>
-            <div class="gift-bow"><span></span><span></span></div>
-            <div class="gift-lid"><span class="gift-ribbon"></span></div>
-            <div class="gift-box"><span class="gift-ribbon"></span></div>
-          </div>
-
-          <div id="result" class="result" hidden>
-            <p>Seu amigo secreto é</p>
-            <h2 id="drawn-name"></h2>
-            <span class="result-note">Shhh... não conte para ninguém! 🤫</span>
-          </div>
-
-          <button id="draw-button" class="button button-primary" type="button">
-            <span aria-hidden="true">✦</span> Revelar meu amigo secreto
-          </button>
-          <p id="error-message" class="error-message" role="alert" hidden></p>
-          <button id="change-participant" class="text-button" type="button">Trocar participante</button>
-        </section>
-
-        <footer class="card-footer">
-          <span aria-hidden="true">♡</span> Feito para compartilhar bons momentos
-        </footer>
+        <button id="draw-button" class="button button-gold" type="button">Abrir presente 🎁</button>
+        <p id="error-message" class="error-message" role="alert" hidden></p>
+        <button id="change-participant" class="text-button" type="button">Trocar participante</button>
       </section>
-
-      <p class="page-note">Sua surpresa fica salva neste navegador.</p>
     </main>
   </body>
 </html>

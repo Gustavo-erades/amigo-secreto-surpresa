@@ -93,7 +93,7 @@ function revealResult(name) {
   drawnName.textContent = name;
   result.hidden = false;
   drawButton.hidden = true;
-  gameMessage.textContent = "Seu amigo secreto já está guardado. Guarde o segredo!";
+  gameMessage.textContent = "Feliz Natal! 🎄";
   gift.classList.add("is-open");
 }
 
@@ -131,7 +131,7 @@ form.addEventListener("submit", (event) => {
 drawButton.addEventListener("click", () => {
   hideError();
   drawButton.disabled = true;
-  gameMessage.textContent = "A surpresa está sendo preparada...";
+  gameMessage.textContent = "Abrindo...";
   gift.classList.add("is-shaking");
 
   try {
@@ -164,4 +164,18 @@ changeParticipantButton.addEventListener("click", () => {
   form.hidden = false;
   participantSelect.value = "";
   participantSelect.focus();
+});
+
+function openGiftFromBox() {
+  if (!drawButton.hidden && !drawButton.disabled) {
+    drawButton.click();
+  }
+}
+
+gift.addEventListener("click", openGiftFromBox);
+gift.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    openGiftFromBox();
+  }
 });
